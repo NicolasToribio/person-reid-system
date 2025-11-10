@@ -1,0 +1,4 @@
+Images: 6
+Embedding dim: 512
+Avg time: 192.0ms
+Model: OSNet (Re-ID pretrained)

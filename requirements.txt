@@ -1,0 +1,46 @@
+# Person Re-Identification System - Python Dependencies
+# Python 3.8+ required
+
+# Core Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Computer Vision
+opencv-python>=4.5.0
+opencv-contrib-python>=4.5.0
+
+# Numerical Computing
+numpy>=1.21.0,<2.0.0
+
+# Image Processing
+Pillow>=9.0.0
+
+# Scientific Computing
+scikit-learn>=1.0.0
+scipy>=1.7.0
+
+# Configuration
+PyYAML>=6.0
+
+# Visualization
+matplotlib>=3.5.0
+seaborn>=0.11.0
+
+# Progress Tracking (optional)
+tqdm>=4.62.0
+
+# Jupyter Support (optional, for notebooks)
+jupyter>=1.0.0
+ipywidgets>=8.0.0
+notebook>=6.4.0
+
+# Development Tools (optional)
+pytest>=7.0.0
+black>=22.0.0
+flake8>=4.0.0
+
+# GPU Support (optional, install manually if needed)
+# For CUDA 11.8:
+# torch==2.0.0+cu118
+# torchvision==0.15.0+cu118
+# Install from: https://pytorch.org/get-started/locally/

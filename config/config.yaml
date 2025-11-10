@@ -1,0 +1,31 @@
+video:
+  source: 0  # 0 for webcam, or "path/to/video.mp4"
+  frame_interval: 10
+  max_fps: 30
+  target_width: 128
+  target_height: 256
+
+detection:
+  confidence_threshold: 0.5
+  model_type: "mobilenet-ssd"
+
+features:
+  embedding_dim: 128
+  batch_size: 32
+  device: "auto"  # auto, cuda, or cpu
+  model_path: null
+
+preprocessing:
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+database:
+  save_path: "data/embeddings/gallery.npz"
+  auto_save: true
+  save_interval: 50
+
+output:
+  save_samples: true
+  sample_dir: "output/preprocessed_samples"
+  log_dir: "output/logs"
+  max_samples: 100
