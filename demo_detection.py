@@ -1,62 +1,39 @@
-"""Detection demo - 20 minutes. Press S to save, Q to quit"""
+# save as: test_detection.py
 import cv2
-import time
-from pathlib import Path
+import numpy as np
+
+# Load MobileNet-SSD
+net = cv2.dnn.readNetFromCaffe(
+    'models/detection/MobileNetSSD_deploy.prototxt',
+    'models/detection/MobileNetSSD_deploy.caffemodel'
+)
 
 cap = cv2.VideoCapture(0)
-if not cap.isOpened():
-    print("✗ Camera failed. Use video file or skip to features.")
-    exit()
-
-screenshot_count = 0
-frame_count = 0
-start = time.time()
-
-print("Camera opened. Press 'S' to save screenshot, 'Q' to quit")
+print("Press Q to quit")
 
 while True:
     ret, frame = cap.read()
-    if not ret:
-        break
+    if not ret: break
     
-    frame_count += 1
-    fps = frame_count / (time.time() - start)
-    
-    # Draw simple info
-    cv2.putText(frame, f"Screenshots: {screenshot_count}/3", (10, 30),
-               cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-    cv2.putText(frame, f"FPS: {fps:.1f}", (10, 70),
-               cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-    cv2.putText(frame, "Press S to save, Q to quit", (10, 110),
-               cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
-    
-    # Draw fake detection box (or use real MobileNet if you have it)
     h, w = frame.shape[:2]
-    cv2.rectangle(frame, (w//4, h//4), (3*w//4, 3*h//4), (0, 255, 0), 3)
-    cv2.putText(frame, "Person", (w//4, h//4-10),
-               cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+    blob = cv2.dnn.blobFromImage(frame, 0.007843, (300, 300), (127.5, 127.5, 127.5))
+    net.setInput(blob)
+    detections = net.forward()
     
-    cv2.imshow("Detection Demo", frame)
+    # Draw boxes for persons (class 15)
+    for i in range(detections.shape[2]):
+        confidence = detections[0, 0, i, 2]
+        class_id = int(detections[0, 0, i, 1])
+        
+        if class_id == 15 and confidence > 0.5:
+            box = detections[0, 0, i, 3:7] * np.array([w, h, w, h])
+            x1, y1, x2, y2 = box.astype(int)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+            cv2.putText(frame, f"Person {confidence:.2f}", (x1, y1-10),
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
     
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord('s'):
-        screenshot_count += 1
-        path = f"results/screenshots/detection_{screenshot_count}.jpg"
-        cv2.imwrite(path, frame)
-        print(f"✓ Saved: {path}")
-        if screenshot_count >= 3:
-            print("Got 3 screenshots, press Q to finish")
-    elif key == ord('q'):
-        break
+    cv2.imshow("Detection Test", frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'): break
 
 cap.release()
 cv2.destroyAllWindows()
-
-# Save stats
-with open("results/detection_stats.txt", 'w') as f:
-    f.write(f"Frames: {frame_count}\n")
-    f.write(f"FPS: {fps:.1f}\n")
-    f.write(f"Screenshots: {screenshot_count}\n")
-
-print(f"\n✅ Detection done! {screenshot_count} screenshots saved")
-print("Next: python demo_features.py")
