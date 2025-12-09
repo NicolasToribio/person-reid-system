@@ -106,7 +106,7 @@ class ReIDPipeline:
     
     def extract_embedding(self, frame):
         """
-        Stage 3: Feature Extraction
+        Stage 3/4: Embedding and Feature Extraction
         Extract Re-ID embedding from person image
         """
         tensor = self.transform(frame).unsqueeze(0).to(self.device)
@@ -118,7 +118,7 @@ class ReIDPipeline:
         
         return embedding
     
-    def match_person(self, embedding, threshold=0.83):
+    def match_person(self, embedding, threshold=0.75):  # Lower threshold
         """
         Stage 5: Similarity Matching
         Match embedding against gallery, return ID and similarity
@@ -126,15 +126,25 @@ class ReIDPipeline:
         if len(self.gallery_embeddings) == 0:
             return None, 0.0
         
-        # Compute cosine similarity
-        similarities = [np.dot(embedding, gal) for gal in self.gallery_embeddings]
-        best_idx = np.argmax(similarities)
-        best_sim = similarities[best_idx]
+        # Group embeddings by person ID and use max similarity
+        from collections import defaultdict
+        id_similarities = defaultdict(list)
+        
+        for i, gal in enumerate(self.gallery_embeddings):
+            sim = np.dot(embedding, gal)
+            id_similarities[self.gallery_ids[i]].append(sim)
+        
+        # Take max similarity per person (best matching pose)
+        best_id, best_sim = None, 0.0
+        for pid, sims in id_similarities.items():
+            max_sim = max(sims)
+            if max_sim > best_sim:
+                best_sim = max_sim
+                best_id = pid
         
         if best_sim >= threshold:
-            return self.gallery_ids[best_idx], best_sim
-        else:
-            return None, best_sim
+            return best_id, best_sim
+        return None, best_sim
     
     def add_to_gallery(self, embedding, person_id=None):
         """Add new person to gallery database"""
@@ -173,8 +183,11 @@ class ReIDPipeline:
             embedding = self.extract_embedding(crop)
             embeddings.append(embedding)
         
-        # Stage 6: Update tracker if available
-        if hasattr(self, 'tracker') and len(embeddings) > 0:
+        '''
+        Stage 6: Temporal Tracking
+        Maintain persistent IDs as people move
+        '''
+        if hasattr(self, 'tracker') and self.tracker is not None and len(embeddings) > 0:
             # Tracker handles matching to gallery
             tracked_results = self.tracker.update(
                 boxes[:len(embeddings)],  # Only boxes with valid embeddings
@@ -183,18 +196,32 @@ class ReIDPipeline:
                 self.gallery_ids
             )
             
-            # Add untracked detections to gallery
+            # Match to gallery BEFORE adding new persons to fix re-entry issue
+            updated_results = []
             for box, track_id, person_id, similarity in tracked_results:
+                if person_id is None and len(self.gallery_embeddings) > 0:
+                    # Try matching this detection directly to gallery
+                    # Find which embedding corresponds to this box
+                    idx = next((j for j, b in enumerate(boxes[:len(embeddings)]) if b == box), None)
+                    if idx is not None:
+                        matched_id, sim = self.match_person(embeddings[idx])
+                        if matched_id:
+                            person_id = matched_id
+                            similarity = sim
+                
+                # Only add to gallery if truly unmatched after gallery check
                 if person_id is None:
                     # New person - add to gallery
                     # Find which embedding this track uses
-                    for i, b in enumerate(boxes[:len(embeddings)]):
-                        if b == box:
-                            new_id = self.add_to_gallery(embeddings[i])
-                            person_id = new_id
-                            break
+                    idx = next((j for j, b in enumerate(boxes[:len(embeddings)]) if b == box), None)
+                    if idx is not None:
+                        new_id = self.add_to_gallery(embeddings[idx])
+                        person_id = new_id
+                        similarity = 1.0
+                
+                updated_results.append((box, track_id, person_id, similarity))
             
-            return tracked_results
+            return updated_results
         
         # No tracker - use old method
         for i, (box, embedding) in enumerate(zip(boxes, embeddings)):

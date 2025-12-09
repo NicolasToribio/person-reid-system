@@ -17,7 +17,8 @@ def main():
     
     # Initialize pipeline
     pipeline = ReIDPipeline(use_trained_model=True)  # Use pretrained for now
-    
+    pipeline.tracker = None #added to correct for changes to reid pipeline
+
     # Find test images
     img_dir = Path("results/images")
     images = list(img_dir.glob("*.jpg")) + list(img_dir.glob("*.png"))
@@ -38,9 +39,9 @@ def main():
             continue
         
         results = pipeline.process_frame(frame)
-        
+
         print(f"{img_path.name}:")
-        for box, person_id, similarity in results:
+        for box, track_id, person_id, similarity in results:
             print(f"  → {person_id}: similarity {similarity:.3f}")
     
     # Summary

@@ -1,93 +1,188 @@
-# Person_Reidentification
+# Person Re-Identification System
 
+A real-time person re-identification (Re-ID) system that detects, tracks, and re-identifies individuals across video frames using deep learning. The system maintains persistent identity assignments as people move through the camera's field of view, leave, and return.
 
+## Features
 
-## Getting started
+- **Real-time person detection** using MobileNet-SSD
+- **Deep feature extraction** using OSNet (Omni-Scale Network) fine-tuned on Market-1501
+- **Temporal tracking** with IoU and embedding-based association
+- **Re-identification** across camera exits and re-entries
+- **Live visualization** with bounding boxes, person IDs, and confidence scores
+- **Persistent gallery** that saves and loads known identities
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Performance
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Rank-1 Accuracy:** 92.2%
+- **Mean Average Precision (mAP):** 80.8%
+- **Processing Speed:** ~15-20 FPS on NVIDIA RTX 4500
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/chandan_k-group/fall_25/person_reidentification.git
-git branch -M main
-git push -uf origin main
+├── FS_live_demo.py        # Main entry point - live camera demo
+├── FS_reid_pipeline.py    # Core pipeline: detection, extraction, matching
+├── FS_tracking.py         # Temporal tracking module
+├── models/
+│   ├── detection/         # MobileNet-SSD weights
+│   │   ├── MobileNetSSD_deploy.prototxt
+│   │   └── MobileNetSSD_deploy.caffemodel
+│   └── reid/
+│       └── trained/       # Fine-tuned OSNet weights
+│           └── model.pth.tar-60
+├── data/
+│   └── gallery.npz        # Saved person embeddings (auto-generated)
+├── src/                   # Module imports directory
+├── requirements.txt       # Python dependencies
+└── README.md
 ```
 
-## Integrate with your tools
+## Requirements
 
-- [ ] [Set up project integrations](https://gitlab.com/chandan_k-group/fall_25/person_reidentification/-/settings/integrations)
+- Python 3.8+
+- PyTorch 2.9+
+- OpenCV 4.11+
+- torchreid 0.2.5
+- NumPy, SciPy, scikit-learn
+- CUDA-capable GPU (recommended for real-time performance)
 
-## Collaborate with your team
+## Setup Instructions
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### 1. Clone the Repository
 
-## Test and Deploy
+```bash
+git clone https://gitlab.com/chandan_k-group/fall_25/person_reidentification.git
+cd person_reidentification
+```
 
-Use the built-in continuous integration in GitLab.
+### 2. Create Virtual Environment (Recommended)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
 
-***
+### 3. Install Dependencies
 
-# Editing this README
+**Standard Installation:**
+```bash
+pip install -r requirements.txt
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**For CUDA/GPU Support (Recommended):**
 
-## Suggestions for a good README
+If you have an NVIDIA GPU and want GPU acceleration, install PyTorch with CUDA support first, then install the remaining dependencies:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+# Install PyTorch with CUDA 11.8 support
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
 
-## Name
-Choose a self-explaining name for your project.
+# Install remaining dependencies
+pip install -r requirements.txt
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+To verify CUDA is available:
+```bash
+python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 4. Download Model Weights
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+**MobileNet-SSD (Detection):**
+Place the following files in `models/detection/`:
+- `MobileNetSSD_deploy.prototxt`
+- `MobileNetSSD_deploy.caffemodel`
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+These can be downloaded from the OpenCV GitHub repository or BVLC Caffe Model Zoo.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**OSNet (Re-ID):**
+The trained model file `model.pth.tar-60` should be placed in `models/reid/trained/`.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 5. Verify Setup
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+python -c "import torch; import cv2; import torchreid; print('Setup OK')"
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Usage Instructions
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Running the Live Demo
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```bash
+python FS_live_demo.py
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+This opens your webcam and begins real-time person re-identification.
 
-## License
-For open source projects, say how it is licensed.
+### Controls
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Key | Action |
+|-----|--------|
+| `Q` | Quit the application |
+| `C` | Clear the gallery (reset all person IDs) |
+| `S` | Save the current gallery to disk |
+
+### Example Session
+
+1. Run `python FS_live_demo.py`
+2. Stand in front of the camera - you'll be assigned "Person_1"
+3. Walk out of frame, then return - the system should recognize you as "Person_1"
+4. Have another person enter - they'll be assigned "Person_2"
+5. Press `S` to save the gallery for future sessions
+6. Press `Q` to quit
+
+### Using a Video File Instead of Webcam
+
+Modify line 31 in `FS_live_demo.py`:
+```python
+cap = cv2.VideoCapture('path/to/your/video.mp4')
+```
+
+### Loading a Previously Saved Gallery
+
+The system automatically attempts to load `data/gallery.npz` on startup. To start fresh, either:
+- Press `C` during runtime, or
+- Delete the `data/gallery.npz` file before running
+
+## Pipeline Architecture
+
+The system implements a 7-stage pipeline:
+
+1. **Video Input** - Capture frames from webcam or video file
+2. **Person Detection** - MobileNet-SSD locates people in frame
+3. **Feature Extraction** - OSNet generates 512-D embedding vectors
+4. **Embedding Storage** - Gallery database stores known identities
+5. **Similarity Matching** - Cosine similarity compares embeddings (threshold: 0.83)
+6. **Temporal Tracking** - Associates detections across frames using IoU + embeddings
+7. **Visualization** - Renders bounding boxes with IDs and confidence scores
+
+## Known Limitations
+
+- **Extreme pose changes:** Accuracy may decrease when subjects turn completely sideways (profile view) compared to their enrolled frontal view
+- **Lighting sensitivity:** Performance may degrade in very low light conditions
+- **Occlusion:** Partial occlusions can affect detection and re-identification
+- **Camera dependency:** Trained on Market-1501 dataset; may need fine-tuning for significantly different camera setups
+
+## Troubleshooting
+
+**"Cannot open camera" error:**
+- Try changing the camera index: `cv2.VideoCapture(1)` instead of `cv2.VideoCapture(0)`
+- Ensure no other application is using the webcam
+
+**Low FPS:**
+- Ensure CUDA is available: `python -c "import torch; print(torch.cuda.is_available())"`
+- Reduce frame resolution in the capture settings
+
+**Person not re-identified after returning:**
+- The similarity threshold (0.83) may be too strict for your setup
+- Try lowering it in `FS_reid_pipeline.py` line 121
+
+## References
+
+- OSNet: Zhou et al., "Omni-Scale Feature Learning for Person Re-Identification" (ICCV 2019)
+- Market-1501: Zheng et al., "Scalable Person Re-identification" (ICCV 2015)
+- torchreid: https://github.com/KaiyangZhou/deep-person-reid
+
+## Author
+
+Nick - Deep Learning Computer Vision Course Final Project

@@ -1,46 +1,66 @@
-# Person Re-Identification System - Python Dependencies
-# Python 3.8+ required
+# Person Re-ID System Dependencies
+# Install with: pip install -r requirements.txt
 
 # Core Deep Learning
-torch>=2.0.0
-torchvision>=0.15.0
+torch==2.9.0
+torchvision==0.24.0
+torchreid==0.2.5
 
 # Computer Vision
-opencv-python>=4.5.0
-opencv-contrib-python>=4.5.0
+opencv-python==4.11.0.86
+opencv-contrib-python==4.11.0.86
 
-# Numerical Computing
-numpy>=1.21.0,<2.0.0
+# Numerical & Scientific Computing
+numpy==1.26.4
+scipy==1.16.3
+scikit-learn==1.7.2
+pandas==2.3.3
 
 # Image Processing
-Pillow>=9.0.0
-
-# Scientific Computing
-scikit-learn>=1.0.0
-scipy>=1.7.0
-
-# Configuration
-PyYAML>=6.0
+pillow==12.0.0
 
 # Visualization
-matplotlib>=3.5.0
-seaborn>=0.11.0
+matplotlib==3.10.7
+seaborn==0.13.2
 
-# Progress Tracking (optional)
-tqdm>=4.62.0
+# Utilities
+tqdm==4.67.1
+PyYAML==6.0.3
+gdown==5.2.0
+requests==2.32.5
 
-# Jupyter Support (optional, for notebooks)
-jupyter>=1.0.0
-ipywidgets>=8.0.0
-notebook>=6.4.0
+# TensorBoard (for training monitoring)
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+protobuf==6.33.0
+grpcio==1.76.0
+Markdown==3.10
+Werkzeug==3.1.3
+absl-py==2.3.1
 
-# Development Tools (optional)
-pytest>=7.0.0
-black>=22.0.0
-flake8>=4.0.0
-
-# GPU Support (optional, install manually if needed)
-# For CUDA 11.8:
-# torch==2.0.0+cu118
-# torchvision==0.15.0+cu118
-# Install from: https://pytorch.org/get-started/locally/
+# Additional dependencies
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+certifi==2025.10.5
+charset-normalizer==3.4.4
+colorama==0.4.6
+contourpy==1.3.3
+cycler==0.12.1
+filelock==3.20.0
+fonttools==4.60.1
+fsspec==2025.10.0
+idna==3.11
+joblib==1.5.2
+kiwisolver==1.4.9
+mpmath==1.3.0
+networkx==3.5
+packaging==25.0
+pyparsing==3.2.5
+python-dateutil==2.9.0.post0
+pytz==2025.2
+six==1.17.0
+sympy==1.14.0
+threadpoolctl==3.6.0
+typing_extensions==4.15.0
+tzdata==2025.2
+urllib3==2.5.0

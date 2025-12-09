@@ -191,7 +191,7 @@ class PersonTracker:
         for i in range(len(self.tracks)-1, -1, -1):  # Iterate backwards
             if i not in matched_track_indices:
                 self.tracks[i].mark_missed()
-                if self.tracks[i].time_since_update > 5:  # Delete after 5 missed frames
+                if self.tracks[i].time_since_update > 15:  # Delete after 15 missed frames
                     del self.tracks[i]
         #self.tracks = [t for t in self.tracks if not t.is_deleted()]
         
